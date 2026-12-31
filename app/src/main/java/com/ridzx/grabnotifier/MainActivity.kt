@@ -26,8 +26,12 @@ private val Neon = Color(0xFF35F078)
 private val Muted = Color(0xFFA7B9AC)
 
 class MainActivity : ComponentActivity() {
+    private val accessGranted = mutableStateOf(false)
+    private val refreshKey = mutableIntStateOf(0)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        accessGranted.value = isListenerEnabled()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(
                 primary = Neon, background = Bg, surface = Panel,
@@ -38,10 +42,17 @@ class MainActivity : ComponentActivity() {
                     onGrantAccess = {
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     },
-                    accessGranted = isListenerEnabled()
+                    accessGranted = accessGranted.value,
+                    refreshKey = refreshKey.intValue
                 )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        accessGranted.value = isListenerEnabled()
+        refreshKey.intValue++
     }
 
     private fun isListenerEnabled(): Boolean {
@@ -53,10 +64,17 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Dashboard(context: Context, onGrantAccess: () -> Unit, accessGranted: Boolean) {
-    val history = remember { mutableStateListOf<String>().apply {
-        addAll(BookingStore.readAll(context))
-    } }
+private fun Dashboard(
+    context: Context,
+    onGrantAccess: () -> Unit,
+    accessGranted: Boolean,
+    refreshKey: Int
+) {
+    val history = remember { mutableStateListOf<String>() }
+    LaunchedEffect(refreshKey) {
+        history.clear()
+        history.addAll(BookingStore.readAll(context))
+    }
     Column(
         Modifier.fillMaxSize().background(Bg).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
