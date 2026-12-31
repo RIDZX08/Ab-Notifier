@@ -1,6 +1,7 @@
 package com.ridzx.grabnotifier
 
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -33,6 +34,7 @@ class MainActivity : ComponentActivity() {
                 onBackground = Color.White, onSurface = Color.White
             )) {
                 Dashboard(
+                    context = this,
                     onGrantAccess = {
                         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                     },
@@ -51,9 +53,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun Dashboard(onGrantAccess: () -> Unit, accessGranted: Boolean) {
+private fun Dashboard(context: Context, onGrantAccess: () -> Unit, accessGranted: Boolean) {
     val history = remember { mutableStateListOf<String>().apply {
-        addAll(BookingStore.readAll(this@MainActivity))
+        addAll(BookingStore.readAll(context))
     } }
     Column(
         Modifier.fillMaxSize().background(Bg).padding(20.dp),
