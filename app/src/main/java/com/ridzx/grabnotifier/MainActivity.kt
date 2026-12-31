@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Dashboard(onGrantAccess: () -> Unit, accessGranted: Boolean) {
     val history = remember { mutableStateListOf<String>().apply {
-        addAll(BookingStore.readAll())
+        addAll(BookingStore.readAll(this@MainActivity))
     } }
     Column(
         Modifier.fillMaxSize().background(Bg).padding(20.dp),
