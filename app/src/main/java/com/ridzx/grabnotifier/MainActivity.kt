@@ -71,6 +71,10 @@ private fun Dashboard(
     refreshKey: Int
 ) {
     val history = remember { mutableStateListOf<String>() }
+    val prefs = remember { context.getSharedPreferences("notifier_settings", Context.MODE_PRIVATE) }
+    var soundEnabled by remember { mutableStateOf(prefs.getBoolean("sound_enabled", true)) }
+    var vibrationEnabled by remember { mutableStateOf(prefs.getBoolean("vibration_enabled", true)) }
+    var voiceEnabled by remember { mutableStateOf(prefs.getBoolean("voice_enabled", true)) }
     LaunchedEffect(refreshKey) {
         history.clear()
         history.addAll(BookingStore.readAll(context))
@@ -94,6 +98,23 @@ private fun Dashboard(
                 }
             }
         }
+        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("ALERT SETTINGS", color = Neon, fontSize = 16.sp)
+                SettingSwitch("Sound alert", soundEnabled) {
+                    soundEnabled = it
+                    prefs.edit().putBoolean("sound_enabled", it).apply()
+                }
+                SettingSwitch("Vibration", vibrationEnabled) {
+                    vibrationEnabled = it
+                    prefs.edit().putBoolean("vibration_enabled", it).apply()
+                }
+                SettingSwitch("Voice announcement", voiceEnabled) {
+                    voiceEnabled = it
+                    prefs.edit().putBoolean("voice_enabled", it).apply()
+                }
+            }
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("BOOKING HISTORY", color = Neon)
             Text("${history.size} alerts", color = Muted, fontSize = 12.sp)
@@ -112,5 +133,17 @@ private fun Dashboard(
         Spacer(Modifier.weight(1f))
         Text("Only notifications shown by Grab Driver can be detected. Detection wording will be tuned using a real, redacted sample.",
             color = Muted, fontSize = 11.sp)
+    }
+}
+
+@Composable
+private fun SettingSwitch(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = Color.White, fontSize = 14.sp)
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
