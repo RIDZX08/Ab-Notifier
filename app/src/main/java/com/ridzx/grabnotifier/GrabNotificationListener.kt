@@ -38,15 +38,10 @@ class GrabNotificationListener : NotificationListenerService() {
             textLines
         ).filter { it.isNotBlank() }.joinToString(" ")
         val combined = "$title $body".trim()
-        if (combined.isBlank() || !isAdvanceBooking(combined)) return
+        if (combined.isBlank() || !BookingMatcher.isAdvanceBooking(combined)) return
         if (isDuplicate(combined, sbn.postTime)) return
         BookingStore.add(applicationContext, combined)
         playAlert()
-    }
-
-    private fun isAdvanceBooking(text: String): Boolean {
-        val normalized = text.lowercase(Locale.ROOT)
-        return ADVANCE_TERMS.any { normalized.contains(it) }
     }
 
     private fun isDuplicate(text: String, postedAt: Long): Boolean {
@@ -99,10 +94,6 @@ class GrabNotificationListener : NotificationListenerService() {
     companion object {
         private const val GRAB_DRIVER_PACKAGE = "com.grabtaxi.driver2"
         private const val DEDUPE_WINDOW_MS = 30_000L
-        private val ADVANCE_TERMS = listOf(
-            "advance booking", "advance bookings", "scheduled booking",
-            "scheduled ride", "pre-book", "prebook", "reservation", "booked for",
-            "tempahan berjadual", "tempahan awal", "tempahan dijadualkan"
-        )
+        
     }
 }
