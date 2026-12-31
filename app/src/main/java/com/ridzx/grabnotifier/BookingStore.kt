@@ -16,9 +16,7 @@ object BookingStore {
         prefs.edit().putString(KEY, updated.joinToString("\n")).apply()
     }
 
-    fun readAll(context: Context? = null): List<String> {
-        if (context == null) return emptyList()
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    fun readAll(context: Context): List<String> =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY, "").orEmpty().lines().filter { it.isNotBlank() }
-    }
 }
